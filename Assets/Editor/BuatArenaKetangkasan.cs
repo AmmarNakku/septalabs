@@ -95,30 +95,20 @@ public static class BuatArenaKetangkasan
 
     internal static void TambahkanKoinDanHud(SistemGame sistem)
     {
-        var grupKoin = new GameObject("Koin Arena").transform;
+        var grupKoin = new GameObject("Buah Pinus Arena").transform;
         string jalurPrefab = Root + "/Koin.prefab";
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(jalurPrefab);
         if (prefab == null)
         {
-            var koin = new GameObject("Koin", typeof(Koin));
-            var pemicu = koin.GetComponent<SphereCollider>();
-            pemicu.isTrigger = true;
-            pemicu.radius = 0.42f;
-
-            GameObject bentuk = Primitif(PrimitiveType.Cylinder, "Visual", Vector3.zero, new Vector3(0.63f, 0.1f, 0.63f));
-            bentuk.transform.SetParent(koin.transform, false);
-            bentuk.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            UnityEngine.Object.DestroyImmediate(bentuk.GetComponent<Collider>());
-            Warnai(bentuk, "Koin", new Color32(255, 221, 65, 255));
-
-            prefab = PrefabUtility.SaveAsPrefabAsset(koin, jalurPrefab);
-            UnityEngine.Object.DestroyImmediate(koin);
+            throw new InvalidOperationException($"Prefab buah pinus tidak ditemukan di {jalurPrefab}.");
         }
 
         Vector3[] posisiKoin =
         {
             new(0f, 0.56f, -2.5f), new(-5f, 0.56f, -0.5f), new(5.5f, 0.56f, 2f),
-            new(-2.2f, 0.56f, 5.5f), new(2f, 0.56f, 8f)
+            new(-2.2f, 0.56f, 5.5f), new(2f, 0.56f, 8f),
+            new(-7f, 0.56f, -7f), new(6.5f, 0.56f, -6f), new(0f, 0.56f, -8f),
+            new(-8f, 0.56f, 7.5f), new(7f, 0.56f, 8.5f)
         };
         foreach (Vector3 posisi in posisiKoin)
         {
@@ -143,7 +133,7 @@ public static class BuatArenaKetangkasan
         hud.fontStyle = FontStyle.Bold;
         hud.color = Color.white;
         hud.raycastTarget = false;
-        hud.text = "Skor  0\nWaktu  00:00";
+        hud.text = $"Pinus  0/{posisiKoin.Length}\nWaktu  00:00";
         hud.GetComponent<Shadow>().effectDistance = new Vector2(1.5f, -1.5f);
         IsiReferensi(sistem, "hud", hud);
     }

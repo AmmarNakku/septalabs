@@ -18,7 +18,10 @@ public sealed class KarakterJalan : MonoBehaviour
     private bool sedangBergerak;
     private bool sedangMelompat;
     private bool spasiSebelumnya;
+    private bool sedangBerinteraksi;
     private Vector2 input;
+
+    internal Transform Visual => visual;
 
     private void Awake()
     {
@@ -32,7 +35,7 @@ public sealed class KarakterJalan : MonoBehaviour
 
     private void Update()
     {
-        if (Time.timeScale == 0f)
+        if (Time.timeScale == 0f || sedangBerinteraksi)
         {
             spasiSebelumnya = Keyboard.current?.spaceKey.isPressed ?? false;
             return;
@@ -63,6 +66,13 @@ public sealed class KarakterJalan : MonoBehaviour
         mintaLompat |= Input.GetKeyDown(KeyCode.Space) || (spasiDitekan && !spasiSebelumnya)
             || (keyboard?.spaceKey.wasPressedThisFrame ?? false);
         spasiSebelumnya = spasiDitekan;
+    }
+
+    internal void AturInteraksi(bool aktif)
+    {
+        sedangBerinteraksi = aktif;
+        input = Vector2.zero;
+        mintaLompat = false;
     }
 
     private void FixedUpdate()

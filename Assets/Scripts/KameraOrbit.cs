@@ -26,6 +26,8 @@ public sealed class KameraOrbit : MonoBehaviour
     private float jarakZoom;
     private float jarakAktual;
 
+    internal Vector2 SudutPandang => new Vector2(yaw, pitch);
+
     private void Awake()
     {
         Vector3 rotasi = transform.eulerAngles;

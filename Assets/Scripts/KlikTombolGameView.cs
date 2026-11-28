@@ -5,6 +5,8 @@ public sealed class KlikTombolGameView : MonoBehaviour
 {
     [SerializeField] private Button[] tombol;
 
+    internal void AturTombol(params Button[] pilihan) => tombol = pilihan;
+
 #if UNITY_EDITOR
     private Button tombolDitekan;
 

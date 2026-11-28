@@ -64,7 +64,7 @@ public sealed class JedaRonde : MonoBehaviour
 
     private void UbahJeda()
     {
-        if (!sistem.RondeBerjalan || navigasi.SedangMemuat)
+        if (!sistem.BisaJeda || navigasi.SedangMemuat)
         {
             return;
         }
@@ -75,11 +75,17 @@ public sealed class JedaRonde : MonoBehaviour
             return;
         }
 
+        if (sistem.TutupPuzzle())
+        {
+            return;
+        }
+
         skalaWaktuSebelumnya = Time.timeScale;
         audioDijedaSebelumnya = AudioListener.pause;
         jedaAktif = true;
         Time.timeScale = 0f;
         AudioListener.pause = true;
+        sistem.TampilkanPilihanPesta(false);
         panel.SetActive(true);
         tombolLanjutkan.Select();
         Debug.Log("Ronde dijeda.", this);
@@ -94,6 +100,7 @@ public sealed class JedaRonde : MonoBehaviour
 
         panel.SetActive(false);
         PulihkanWaktuDanAudio();
+        sistem.TampilkanPilihanPesta(true);
         Debug.Log("Ronde dilanjutkan.", this);
     }
 

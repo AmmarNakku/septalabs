@@ -78,8 +78,8 @@ public static class BuatMenuUtama
         latar.offsetMin = latar.offsetMax = Vector2.zero;
 
         Kotak("Garis Judul", latar, Aksen, new Vector2(44f, 3f), new Vector2(-398f, 202f));
-        TeksKiri("Judul", latar, "Arena\nKetangkasan", 47, FontStyle.Bold, Terang, new Vector2(397f, 116f), new Vector2(-221.5f, 131f));
-        TeksKiri("Tujuan", latar, "Kumpulkan semua koin dan kalahkan musuh.", 17, FontStyle.Normal, Redup,
+        TeksKiri("Judul", latar, "Tupi dan\nPesta Hutan", 47, FontStyle.Bold, Terang, new Vector2(397f, 116f), new Vector2(-221.5f, 131f));
+        TeksKiri("Tujuan", latar, "Bantu teman hutan dan kumpulkan buah pinus.", 17, FontStyle.Normal, Redup,
             new Vector2(390f, 34f), new Vector2(-225f, 51f));
 
         var kontrol = Kotak("Panel Kontrol", latar, Permukaan, new Vector2(390f, 178f), new Vector2(-225f, -71f));
@@ -87,7 +87,7 @@ public static class BuatMenuUtama
         Kotak("Garis Kontrol", kontrol, Tepi, new Vector2(350f, 1f), new Vector2(0f, 45f));
         BarisKontrol(kontrol, "WASD / Panah", "Bergerak", 28f);
         BarisKontrol(kontrol, "Spasi", "Lompat", 5f);
-        BarisKontrol(kontrol, "Klik kiri", "Tembak", -18f);
+        BarisKontrol(kontrol, "E", "Berinteraksi", -18f);
         BarisKontrol(kontrol, "Tahan klik kanan + geser", "Putar kamera", -41f);
         BarisKontrol(kontrol, "Scroll mouse", "Zoom kamera", -64f);
 
@@ -172,12 +172,25 @@ public static class BuatMenuUtama
         TambahModel(diorama, PrimitiveType.Cube, "Rintangan", new Vector3(-1.6f, 0.6f, 0.5f), new Vector3(3.3f, 1.15f, 0.85f));
         TambahModel(diorama, PrimitiveType.Cube, "Rintangan", new Vector3(2.25f, 0.75f, 1.7f), new Vector3(1.2f, 1.45f, 2.65f));
         TambahModel(diorama, PrimitiveType.Cube, "Player", new Vector3(-0.9f, 0.6f, -2.45f), new Vector3(1.1f, 1.1f, 1.1f));
-        TambahModel(diorama, PrimitiveType.Capsule, "Musuh", new Vector3(-1.7f, 0.86f, 2.65f), new Vector3(1.1f, 0.8f, 1.1f));
-        for (int i = 0; i < 3; i++)
+        var prefabBerang = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ArenaKetangkasan/Jembatan/BerangBerang.prefab");
+        if (prefabBerang != null)
         {
-            GameObject koin = TambahModel(diorama, PrimitiveType.Cylinder, "Koin", new Vector3(0.85f + 0.88f * i, 0.48f, -1.85f),
-                new Vector3(0.68f, 0.10f, 0.68f));
-            koin.transform.localRotation = Quaternion.Euler(90f, -24f, 0f);
+            var teman = (GameObject)PrefabUtility.InstantiatePrefab(prefabBerang, diorama);
+            teman.transform.localPosition = new Vector3(-1.45f, 0.07f, 2.25f);
+            teman.transform.localRotation = Quaternion.Euler(0f, -12f, 0f);
+        }
+        var prefabPinus = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/ArenaKetangkasan/Koin.prefab");
+        for (int i = 0; prefabPinus != null && i < 3; i++)
+        {
+            var pinus = (GameObject)PrefabUtility.InstantiatePrefab(prefabPinus, diorama);
+            pinus.transform.localPosition = new Vector3(0.85f + 0.88f * i, 0.41f, -1.85f);
+            pinus.transform.localRotation = Quaternion.Euler(0f, -24f, 0f);
+            var koleksi = pinus.GetComponent<Koin>();
+            var pemicu = pinus.GetComponent<SphereCollider>();
+            koleksi.enabled = false;
+            pemicu.enabled = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(koleksi);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(pemicu);
         }
 
         return tekstur;

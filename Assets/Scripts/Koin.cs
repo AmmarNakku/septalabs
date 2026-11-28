@@ -3,12 +3,24 @@ using UnityEngine;
 [RequireComponent(typeof(SphereCollider))]
 public sealed class Koin : MonoBehaviour
 {
+    private const float KecepatanPutar = 45f;
+
     private SistemGame sistem;
+    private Transform visual;
     private bool diambil;
 
     private void Awake()
     {
         sistem = FindFirstObjectByType<SistemGame>();
+        visual = transform.Find("Visual");
+    }
+
+    private void Update()
+    {
+        if (visual != null)
+        {
+            visual.Rotate(Vector3.up, KecepatanPutar * Time.deltaTime, Space.World);
+        }
     }
 
     public void Pulihkan()
