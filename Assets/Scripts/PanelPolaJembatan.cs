@@ -43,7 +43,8 @@ internal sealed class PanelPolaJembatan
     internal bool Terbuka => layar.activeSelf;
     internal bool MenungguLanjut => Terbuka && lanjut.gameObject.activeSelf;
 
-    internal PanelPolaJembatan(Canvas canvas, Texture2D[] gambarSimbol, Action<int> jawab, Action berikutnya, Action tutup)
+    internal PanelPolaJembatan(Canvas canvas, Texture2D[] gambarSimbol, Action<int> jawab, Action berikutnya,
+        Action tutup, Action bunyi)
     {
         ikon = gambarSimbol;
         petunjukArena = BuatPetunjuk(canvas, "Petunjuk Jembatan", 640);
@@ -73,11 +74,11 @@ internal sealed class PanelPolaJembatan
             Teks("Nama", card, NamaSimbol[i], 21, new Vector2(97, 50), new Vector2(22, 0));
         }
 
-        lanjut = Tombol("Berikutnya", panel, Hijau, new Vector2(224, 52), new Vector2(0, -109), berikutnya);
+        lanjut = Tombol("Berikutnya", panel, Hijau, new Vector2(224, 52), new Vector2(0, -109), berikutnya, bunyi);
         labelLanjut = Teks("Nama", lanjut.transform, "Berikutnya", 22, new Vector2(224, 52), Vector2.zero);
-        bantuan = Tombol("Petunjuk", panel, Putih, new Vector2(126, 34), new Vector2(-73, -169), BeriPetunjuk);
+        bantuan = Tombol("Petunjuk", panel, Putih, new Vector2(126, 34), new Vector2(-73, -169), BeriPetunjuk, bunyi);
         Teks("Nama", bantuan.transform, "Petunjuk", 16, new Vector2(126, 34), Vector2.zero);
-        Button kembali = Tombol("Tutup", panel, Kartu, new Vector2(106, 34), new Vector2(62, -169), tutup);
+        Button kembali = Tombol("Tutup", panel, Kartu, new Vector2(106, 34), new Vector2(62, -169), tutup, bunyi);
         Teks("Nama", kembali.transform, "Tutup", 16, new Vector2(106, 34), Vector2.zero);
 
         layar.AddComponent<KlikTombolGameView>().AturTombol(pilihan[0], pilihan[1], pilihan[2], lanjut, bantuan, kembali);

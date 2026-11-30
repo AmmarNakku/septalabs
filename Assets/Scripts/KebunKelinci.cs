@@ -29,6 +29,8 @@ public sealed class KebunKelinci : MonoBehaviour
     private bool pernahBicara;
 
     internal Koin[] Hadiah => hadiah;
+    internal Transform Pemandu => kelinci;
+    internal Transform TitikAman => titikAman;
     internal string Tujuan
     {
         get
@@ -65,7 +67,7 @@ public sealed class KebunKelinci : MonoBehaviour
         ditemukan = new bool[daun.Length];
         cocok = new bool[daun.Length];
         gambarDunia = new Transform[daun.Length];
-        panel = new PanelCocokDaun(canvas, ikonDaun, Jawab, Lanjut, () => TutupPanel());
+        panel = new PanelCocokDaun(canvas, ikonDaun, Jawab, Lanjut, () => TutupPanel(), sistem.BunyiInteraksi);
 
         for (int i = 0; i < daun.Length; i++)
         {
@@ -87,6 +89,17 @@ public sealed class KebunKelinci : MonoBehaviour
     internal void BukaKebun()
     {
         kawasan.SetActive(true);
+    }
+
+    internal void PulihkanSelesai()
+    {
+        BukaKebun();
+        pernahBicara = pernahSampai = true;
+        jumlahDaun = jumlahCocok = daun.Length;
+        for (int i = 0; i < daun.Length; i++)
+        {
+            ditemukan[i] = cocok[i] = true;
+        }
     }
 
     internal void Ulang()
@@ -255,6 +268,7 @@ public sealed class KebunKelinci : MonoBehaviour
             ditemukan[pilihan] = true;
             jumlahDaun++;
             daun[pilihan].gameObject.SetActive(false);
+            sistem.PutarBunyiMisi(BunyiMisi.Ambil);
             return;
         }
 
@@ -271,6 +285,7 @@ public sealed class KebunKelinci : MonoBehaviour
 
             pemain.AturInteraksi(true);
             BukaPapan();
+            sistem.BunyiInteraksi();
         }
     }
 
@@ -299,12 +314,14 @@ public sealed class KebunKelinci : MonoBehaviour
         if (bentuk != daunDiPapan)
         {
             panel.BeriPetunjuk(daunDiPapan);
+            sistem.PutarBunyiMisi(BunyiMisi.CobaLagi);
             return;
         }
 
         cocok[bentuk] = true;
         jumlahCocok++;
         hadiah[bentuk].Pulihkan();
+        sistem.PutarBunyiMisi(BunyiMisi.Tepat);
         panel.Tepat(bentuk, jumlahCocok, jumlahDaun > jumlahCocok);
         daunDiPapan = -1;
     }

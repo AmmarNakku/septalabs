@@ -36,7 +36,8 @@ internal sealed class PanelCocokDaun
     internal bool MenungguLanjut => Terbuka && lanjut.gameObject.activeSelf;
     internal bool BisaMenjawab => Terbuka && !MenungguLanjut;
 
-    internal PanelCocokDaun(Canvas canvas, Texture2D[] ikonDaun, Action<int> jawab, Action berikutnya, Action tutup)
+    internal PanelCocokDaun(Canvas canvas, Texture2D[] ikonDaun, Action<int> jawab, Action berikutnya,
+        Action tutup, Action bunyi)
     {
         ikon = ikonDaun;
         petunjukArena = BuatPetunjuk(canvas, "Petunjuk Kebun", 650);
@@ -61,11 +62,11 @@ internal sealed class PanelCocokDaun
 
         var posisiAksi = new Vector2(-62, -168);
         var ukuranAksi = new Vector2(216, 42);
-        lanjut = Tombol("Lanjut", panel, Hijau, ukuranAksi, posisiAksi, berikutnya);
+        lanjut = Tombol("Lanjut", panel, Hijau, ukuranAksi, posisiAksi, berikutnya, bunyi);
         labelLanjut = Teks("Nama", lanjut.transform, string.Empty, 20, ukuranAksi, Vector2.zero);
-        bantuan = Tombol("Petunjuk", panel, Putih, ukuranAksi, posisiAksi, () => BeriPetunjuk(daunPetunjuk));
+        bantuan = Tombol("Petunjuk", panel, Putih, ukuranAksi, posisiAksi, () => BeriPetunjuk(daunPetunjuk), bunyi);
         Teks("Nama", bantuan.transform, "Petunjuk", 18, ukuranAksi, Vector2.zero);
-        Button kembali = Tombol("Tutup", panel, Kartu, new Vector2(108, 42), new Vector2(116, -168), tutup);
+        Button kembali = Tombol("Tutup", panel, Kartu, new Vector2(108, 42), new Vector2(116, -168), tutup, bunyi);
         Teks("Nama", kembali.transform, "Tutup", 18, new Vector2(108, 42), Vector2.zero);
 
         layar.AddComponent<KlikTombolGameView>().AturTombol(kartu[0], kartu[1], kartu[2], kartu[3], lanjut, bantuan, kembali);

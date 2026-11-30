@@ -50,6 +50,9 @@ public sealed class BukitBurungHantu : MonoBehaviour
     private string pesanSementara;
 
     internal Koin[] Hadiah => hadiah;
+    internal Transform TitikAman => titikAman;
+    internal Transform Gerbang => penghalangGerbang.transform;
+    internal bool TopiDipakai => perlengkapanPesta != null && perlengkapanPesta.TopiDipakai;
     internal string Tujuan
     {
         get
@@ -88,7 +91,7 @@ public sealed class BukitBurungHantu : MonoBehaviour
         sistem = pengelola;
         pemain = karakter;
         kamera = Camera.main;
-        panel = new PanelPetunjukBukit(canvas, gambar, () => TutupPanel());
+        panel = new PanelPetunjukBukit(canvas, gambar, () => TutupPanel(), sistem.BunyiInteraksi);
         petunjukArena = UiPuzzle.BuatPetunjuk(canvas, "Petunjuk Bukit", 650);
         posisiPetunjuk = (RectTransform)petunjukArena.transform.parent;
         tandaAreaSatu = BuatTandaArea();
@@ -101,6 +104,26 @@ public sealed class BukitBurungHantu : MonoBehaviour
     }
 
     internal void BukaBukit() => kawasan.SetActive(true);
+
+    internal void PulihkanSelesai(bool sudahPesta, bool punyaTopi)
+    {
+        BukaBukit();
+        pernahTiba = pernahBicara = true;
+        tahap = hadiah.Length;
+        IzinkanMasukPesta();
+        if (!sudahPesta)
+        {
+            return;
+        }
+
+        BukaGerbang(sambut: false);
+        daunPintuKiri.localRotation = rotasiPintuKiri * Quaternion.Euler(0f, 95f, 0f);
+        daunPintuKanan.localRotation = rotasiPintuKanan * Quaternion.Euler(0f, -95f, 0f);
+        waktuSambutan = DurasiSambutan;
+        AturSambutan(waktuSambutan);
+        posisiPetunjuk.anchoredPosition = new Vector2(0f, 104f);
+        perlengkapanPesta?.PulihkanHadiah(punyaTopi);
+    }
 
     internal void Ulang()
     {
@@ -141,12 +164,17 @@ public sealed class BukitBurungHantu : MonoBehaviour
         TutupPanel();
     }
 
-    private void BukaGerbang()
+    private void BukaGerbang(bool sambut = true)
     {
         gerbangTerbuka = true;
         penghalangGerbang.SetActive(false);
         rombonganPesta.SetActive(true);
+        if (!sambut)
+        {
+            return;
+        }
         sistem.PutarSambutanPesta();
+        sistem.BunyiInteraksi();
         if (perlengkapanPesta != null)
         {
             perlengkapanPesta.Mulai();
@@ -406,6 +434,8 @@ public sealed class BukitBurungHantu : MonoBehaviour
             if (!lihatGambar && perlengkapanPesta != null && perlengkapanPesta.Ambil(pemain.transform.position))
             {
                 waktuPesan = Time.time + 2.4f;
+                sistem.CatatTopiPesta();
+                sistem.PutarBunyiMisi(BunyiMisi.Ambil);
             }
             return;
         }
@@ -428,6 +458,7 @@ public sealed class BukitBurungHantu : MonoBehaviour
             waktuPesan = 0f;
             pemain.AturInteraksi(true);
             panel.Buka(tahap);
+            sistem.BunyiInteraksi();
             return;
         }
 
@@ -435,9 +466,11 @@ public sealed class BukitBurungHantu : MonoBehaviour
         {
             menungguPinus = true;
             hadiah[tahap].Pulihkan();
+            sistem.PutarBunyiMisi(BunyiMisi.Tepat);
         }
         else if (!lihatGambar && gambarSudahDilihat && AdaPetakDekat())
         {
+            sistem.PutarBunyiMisi(BunyiMisi.CobaLagi);
             pesanSementara = "Coba lihat bentuk dan jumlahnya lagi.   Q   Lihat gambar";
             waktuPesan = Time.time + 3.5f;
         }

@@ -51,6 +51,9 @@ public sealed class SistemGame : MonoBehaviour
     internal bool BisaJeda => RondeBerjalan || SedangPesta;
     internal bool JembatanSelesai => jembatan != null && skor >= jembatan.Hadiah.Length;
     internal bool KebunSelesai => kebun != null && skor >= TargetKebun;
+    internal bool PunyaBukuStiker => jembatan != null && kebun != null && bukit != null;
+    internal int JumlahStiker => skor >= TargetRonde ? 3 : KebunSelesai ? 2 : JembatanSelesai ? 1 : 0;
+    internal Texture2D IkonStiker(int nomor) => ikonJalur != null && nomor < ikonJalur.Length ? ikonJalur[nomor] : null;
     private int TargetKebun => koinArena.Length + (kebun != null ? kebun.Hadiah.Length : 0);
     private int TargetRonde => TargetKebun + (bukit != null ? bukit.Hadiah.Length : 0);
     private int TargetPesta => bukit == null && kebun != null ? TargetPinusPesta : TargetRonde;
@@ -79,6 +82,10 @@ public sealed class SistemGame : MonoBehaviour
             koinArena = jembatan.Hadiah;
             kebun?.Siapkan(this, pemain, hud.canvas);
             bukit?.Siapkan(this, pemain, hud.canvas);
+            if (PunyaBukuStiker)
+            {
+                audioArena?.SiapkanSuasana(jembatan.Pemandu, kebun.Pemandu, bukit.Gerbang);
+            }
             if (tembakan != null)
             {
                 tembakan.enabled = false;
@@ -111,6 +118,10 @@ public sealed class SistemGame : MonoBehaviour
         }
 
         MulaiRonde();
+        if (PunyaBukuStiker)
+        {
+            PulihkanProgres(SimpananTupi.AmbilUntukArena());
+        }
     }
 
     private void LateUpdate()
@@ -225,6 +236,21 @@ public sealed class SistemGame : MonoBehaviour
             PeriksaMenang();
         }
         PerbaruiHud();
+        if (PunyaBukuStiker)
+        {
+            if (skor == koinArena.Length)
+            {
+                SimpananTupi.Simpan(PosPenyimpanan.Jembatan);
+            }
+            else if (skor == TargetKebun)
+            {
+                SimpananTupi.Simpan(PosPenyimpanan.Kebun);
+            }
+            else if (skor == TargetRonde)
+            {
+                SimpananTupi.Simpan(PosPenyimpanan.Bukit);
+            }
+        }
         return true;
     }
 
@@ -286,12 +312,17 @@ public sealed class SistemGame : MonoBehaviour
             detik = DetikRonde;
             status = StatusRonde.Pesta;
             TampilkanPilihanPesta(true);
+            audioArena?.AturMusikPesta(true);
+            SimpananTupi.Simpan(bukit.TopiDipakai ? PosPenyimpanan.Topi : PosPenyimpanan.Pesta);
             Debug.Log($"Pesta Hutan selesai. Ronde {ronde}, {skor} pinus, {detik} detik. Tupi bisa menjelajah.", this);
         }
     }
 
     internal void PutarSambutanPesta() => audioArena?.PutarSambutanPesta();
     internal void PutarLetupanPesta() => audioArena?.PutarLetupanPesta();
+    internal void BunyiInteraksi() => PutarBunyiMisi(BunyiMisi.Interaksi);
+    internal void PutarBunyiMisi(BunyiMisi bunyi) => audioArena?.PutarMisi(bunyi);
+    internal void CatatTopiPesta() => SimpananTupi.Simpan(PosPenyimpanan.Topi);
 
     internal void TampilkanPilihanPesta(bool tampil)
     {
@@ -368,6 +399,7 @@ public sealed class SistemGame : MonoBehaviour
     {
         ronde++;
         status = StatusRonde.Bermain;
+        audioArena?.AturMusikPesta(false);
         layarHasil?.Sembunyikan();
         TampilkanPilihanPesta(false);
         if (tujuanHud != null)
@@ -380,6 +412,44 @@ public sealed class SistemGame : MonoBehaviour
         waktuMulai = Time.time;
         waktuDamageBerikutnya = waktuMulai;
         Debug.Log($"Ronde {ronde} dimulai. Skor, timer, dan HP direset.", this);
+        PerbaruiHud();
+    }
+
+    private void PulihkanProgres(PosPenyimpanan pos)
+    {
+        if (pos == PosPenyimpanan.Awal)
+        {
+            return;
+        }
+
+        jembatan.PulihkanSelesai();
+        kebun.BukaKebun();
+        skor = koinArena.Length;
+        Vector3 tujuan = kebun.TitikAman.position;
+        if (pos >= PosPenyimpanan.Kebun)
+        {
+            kebun.PulihkanSelesai();
+            bukit.BukaBukit();
+            skor = TargetKebun;
+            tujuan = bukit.TitikAman.position;
+        }
+        if (pos >= PosPenyimpanan.Bukit)
+        {
+            bool sudahPesta = pos >= PosPenyimpanan.Pesta;
+            bukit.PulihkanSelesai(sudahPesta, pos == PosPenyimpanan.Topi);
+            skor = TargetRonde;
+            // The gate faces the entrance from the west.
+            tujuan = bukit.Gerbang.TransformPoint(new Vector3(sudahPesta ? 2.6f : -2f, 0f, 0f));
+            tujuan.y = posisiAwal.y;
+            if (sudahPesta)
+            {
+                status = StatusRonde.Pesta;
+                TampilkanPilihanPesta(true);
+                audioArena?.AturMusikPesta(true);
+            }
+        }
+        pemain.KembaliKeAwal(tujuan, rotasiAwal);
+        kameraArena?.TempatkanSegera();
         PerbaruiHud();
     }
 
@@ -397,7 +467,7 @@ public sealed class SistemGame : MonoBehaviour
 
     private void BuatPilihanPesta()
     {
-        var kartu = UiPuzzle.Kotak("Pilihan Pesta Hutan", hud.canvas.transform, new Color32(28, 54, 39, 239),
+        var kartu = UiPuzzle.Kotak("Pilihan Pesta Hutan", hud.canvas.transform, UiPuzzle.Kertas,
             new Vector2(362, 58), Vector2.zero);
         kartu.anchorMin = kartu.anchorMax = new Vector2(.5f, 0f);
         kartu.anchoredPosition = new Vector2(0f, 43f);
@@ -422,7 +492,7 @@ public sealed class SistemGame : MonoBehaviour
     private void BuatTujuanHud()
     {
         const float lebar = 318;
-        var kartu = UiPuzzle.Kotak("Tujuan aktif", hud.canvas.transform, new Color32(28, 54, 39, 239),
+        var kartu = UiPuzzle.Kotak("Tujuan aktif", hud.canvas.transform, UiPuzzle.Kertas,
             new Vector2(lebar, 64), Vector2.zero);
         kartu.SetSiblingIndex(hud.transform.GetSiblingIndex() + 1);
         kartu.anchorMin = kartu.anchorMax = new Vector2(0f, 1f);
@@ -432,9 +502,9 @@ public sealed class SistemGame : MonoBehaviour
         ikonHud = UiPuzzle.Gambar("Ikon tujuan", kartu, new Vector2(48, 48), new Vector2(-124, 0));
         ikonHud.gameObject.SetActive(false);
         UiPuzzle.Teks("Judul", kartu, "TUJUAN SEKARANG", 12, new Vector2(lebar - 76, 18),
-            new Vector2(26f, 18f), UiPuzzle.Kuning).alignment = TextAnchor.MiddleLeft;
+            new Vector2(26f, 18f)).alignment = TextAnchor.MiddleLeft;
         tujuanHud = UiPuzzle.Teks("Tujuan", kartu, string.Empty, 17, new Vector2(lebar - 76, 40),
-            new Vector2(26f, -9f), UiPuzzle.Putih);
+            new Vector2(26f, -9f));
         tujuanHud.alignment = TextAnchor.MiddleLeft;
     }
 

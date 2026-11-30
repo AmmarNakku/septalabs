@@ -34,6 +34,7 @@ public sealed class JembatanBerang : MonoBehaviour
     private bool SedangBermain => sistem != null && sistem.RondeBerjalan && Time.timeScale > 0f;
 
     internal Koin[] Hadiah => hadiah;
+    internal Transform Pemandu => berangBerang;
     internal string Tujuan => tahap == papan.Length
         ? "Seberangi jembatan dan ambil pinus"
         : pernahBicara ? "Lengkapi pola jembatan" : "Temui Berang-Berang";
@@ -44,7 +45,7 @@ public sealed class JembatanBerang : MonoBehaviour
         pemain = karakter;
         kamera = kameraOrbit;
         badanPemain = karakter.GetComponent<BoxCollider>();
-        panel = new PanelPolaJembatan(canvas, gambarPilihan, Jawab, Berikutnya, () => TutupPanel());
+        panel = new PanelPolaJembatan(canvas, gambarPilihan, Jawab, Berikutnya, () => TutupPanel(), sistem.BunyiInteraksi);
         Ulang();
     }
 
@@ -153,6 +154,17 @@ public sealed class JembatanBerang : MonoBehaviour
 
     internal Vector3 PosisiAman(Vector3 awal) => amanDiSeberang ? tepianSeberang.position : awal;
 
+    internal void PulihkanSelesai()
+    {
+        tahap = papan.Length;
+        pernahBicara = amanDiSeberang = true;
+        foreach (GameObject bagian in papan)
+        {
+            bagian.SetActive(true);
+        }
+        PerbaruiPijakan();
+    }
+
     internal bool TutupPanel()
     {
         if (panel == null || !panel.Terbuka)
@@ -193,6 +205,7 @@ public sealed class JembatanBerang : MonoBehaviour
             pernahBicara = true;
             pemain.AturInteraksi(true);
             panel.Buka(tahap);
+            sistem.BunyiInteraksi();
         }
     }
 
@@ -206,6 +219,7 @@ public sealed class JembatanBerang : MonoBehaviour
         if (!panel.JawabanBenar(tahap, pilihan))
         {
             panel.BeriPetunjuk();
+            sistem.PutarBunyiMisi(BunyiMisi.CobaLagi);
             return;
         }
 
@@ -214,6 +228,7 @@ public sealed class JembatanBerang : MonoBehaviour
         tahap++;
         PerbaruiPijakan();
         panel.BeriUmpanBalik(tahap == papan.Length);
+        sistem.PutarBunyiMisi(BunyiMisi.Tepat);
     }
 
     private void PerbaruiPijakan()

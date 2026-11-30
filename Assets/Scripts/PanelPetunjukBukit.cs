@@ -25,7 +25,7 @@ internal sealed class PanelPetunjukBukit
     internal bool Terbuka => layar.activeSelf;
     internal bool TunjukkanArea => tingkatBantuan == 2;
 
-    internal PanelPetunjukBukit(Canvas canvas, Texture2D[] gambarPetunjuk, Action tutup)
+    internal PanelPetunjukBukit(Canvas canvas, Texture2D[] gambarPetunjuk, Action tutup, Action bunyi)
     {
         gambar = gambarPetunjuk;
         var latar = BuatLatar(canvas, "Petunjuk Burung Hantu");
@@ -36,9 +36,9 @@ internal sealed class PanelPetunjukBukit
         var bingkai = Kotak("Bingkai gambar", panel, Kartu, new Vector2(486, 199), new Vector2(0, -7));
         ilustrasi = Gambar("Gambar tempat", bingkai, new Vector2(468, 187), Vector2.zero);
 
-        Button bantuan = Tombol("Minta petunjuk", panel, Putih, new Vector2(228, 48), new Vector2(-130, -165), Bantu);
+        Button bantuan = Tombol("Minta petunjuk", panel, Putih, new Vector2(228, 48), new Vector2(-130, -165), Bantu, bunyi);
         Teks("Nama", bantuan.transform, "Minta petunjuk", 19, new Vector2(218, 42), Vector2.zero);
-        cari = Tombol("Ayo cari", panel, Hijau, new Vector2(228, 48), new Vector2(130, -165), tutup);
+        cari = Tombol("Ayo cari", panel, Hijau, new Vector2(228, 48), new Vector2(130, -165), tutup, bunyi);
         Teks("Nama", cari.transform, "Ayo cari", 22, new Vector2(218, 42), Vector2.zero);
         layar.AddComponent<KlikTombolGameView>().AturTombol(bantuan, cari);
         layar.SetActive(false);

@@ -30,6 +30,12 @@ public sealed class PestaHutan : MonoBehaviour
     internal bool HadiahTersedia => kotakHadiah != null && kotakHadiah.activeSelf;
     internal bool TopiDipakai => topi != null && topi.activeSelf;
 
+    internal void PulihkanHadiah(bool dipakai)
+    {
+        kotakHadiah.SetActive(!dipakai);
+        topi.SetActive(dipakai);
+    }
+
     internal void Siapkan(KarakterJalan pemain)
     {
         kotakHadiah = new GameObject("Hadiah topi pesta");
@@ -86,8 +92,7 @@ public sealed class PestaHutan : MonoBehaviour
             return false;
         }
 
-        kotakHadiah.SetActive(false);
-        topi.SetActive(true);
+        PulihkanHadiah(true);
         Debug.Log("Tupi mengambil dan memakai Topi Pesta.", this);
         return true;
     }
